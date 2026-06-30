@@ -1,0 +1,68 @@
+================================================================================
+  FLIGHT DASHBOARD -- PROJECT ANALYSIS REPORT
+  Generated: 2026-06-07
+================================================================================
+
+No critical bugs, API-call conflicts, or filter mismatches remain outstanding.
+All previously identified issues have been resolved.
+
+
+================================================================================
+  MINOR / LOW-PRIORITY OBSERVATIONS
+================================================================================
+
+OBSERVATION 1 -- CACHE ACCUMULATION OVER LONG SESSIONS
+-------------------------------------------------------
+$script:ScheduleCache and $script:FlightByNumberCache accumulate entries
+indefinitely.  Expired entries are checked by expiry timestamp before use, but
+are never pruned.  On a session running continuously for many hours with many
+distinct airport/hour combinations or flight-number lookups, both hashtables
+grow without bound.
+
+Impact: negligible in practice.  A typical session watching 7 airports generates
+at most a few dozen schedule-cache entries and ~150-200 FBN entries per day.
+Memory usage is not a concern; the stale entries simply sit idle.
+
+If ever needed, a periodic pruning pass (e.g. during the /api/flights handler,
+remove entries where expires < UtcNow) would contain the growth.
+Effort: low.  Files: Start-FlightServer.ps1
+
+
+OBSERVATION 2 -- Create-UserGuide.ps1 REQUIRES MICROSOFT WORD
+--------------------------------------------------------------
+The script generates the .docx user guide using Word COM automation.  On a
+machine without Microsoft Word the script exits immediately with an error
+message.  This is by design and documented inline.  No fix required unless a
+Word-free alternative (e.g. Open XML SDK) is desired.
+Effort: high if changed.  Files: Create-UserGuide.ps1
+
+
+================================================================================
+  FILE INVENTORY SUMMARY
+================================================================================
+
+PRODUCTION (keep)
+  Start-FlightServer.ps1              Main web dashboard
+  Modules/FlightDashboard-Shared.ps1  Shared TZ map, Get-AirportTz, ConvertTo-FlatObject
+  Modules/FlightServer-Api.ps1        API layer (airport schedule + FBN)
+  Modules/FlightServer-Data.ps1       Data transformation
+  Modules/FlightServer-Fetch.ps1      Fetch orchestration + enrichment runspace
+  Get-FlightData.ps1                  Excel export tool
+  Install-FlightDashboard.ps1         Installer
+  Uninstall-FlightDashboard.ps1       Uninstaller
+  config.json                         User preferences
+  README.md                           User documentation
+
+UTILITY / DIAGNOSTIC (keep)
+  Test-FlightApiFields.ps1            API field inspector
+  Modules/Get-AirportFlights.ps1      Interactive airport lookup -> GridView
+  Modules/Get-AirportFlightRange.ps1  Date-range airport lookup -> GridView
+  Modules/Get-FlightByNumber.ps1      Flight-number lookup -> GridView
+  Modules/Get-ApiHeaders.ps1          Header dump for quota diagnostics
+
+GENERATOR (keep)
+  Create-UserGuide.ps1                Generates the .docx user guide (requires Word)
+
+================================================================================
+  END OF REPORT
+================================================================================

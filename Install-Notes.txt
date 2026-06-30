@@ -1,0 +1,46 @@
+Everything is in place. Here is what was created:
+
+--------------------------------------------------------------------------------
+README.md -- Full user guide covering:
+--------------------------------------------------------------------------------
+- What the app does and what it requires 
+- Step-by-step instructions for getting a free RapidAPI/AeroDataBox key
+  (noting no credit card needed for the free tier)
+- Installation and launch instructions
+- Dashboard UI walkthrough (top bar, tabs, color key, Settings modal)
+- Troubleshooting section
+- Uninstall instructions
+
+
+--------------------------------------------------------------------------------
+Install-FlightDashboard.ps1 -- Right-click > Run with PowerShell (no admin needed)
+--------------------------------------------------------------------------------
+- Checks source files exist before starting
+- Detects an existing installation and offers to upgrade/relocate
+- Prompts for install folder (defaults to %LOCALAPPDATA%\FlightDashboard)
+- Walks the user through getting the API key with step-by-step instructions
+  printed to the console
+- Detects an existing RAPIDAPI_KEY and offers to keep it
+- Copies all files, sets the env var (User scope), creates the desktop shortcut,
+  and writes an install record to HKCU\Software\FlightDashboard
+
+
+--------------------------------------------------------------------------------
+Uninstall-FlightDashboard.ps1 -- Run from the install folder or anywhere
+--------------------------------------------------------------------------------
+- Reads the install record from the registry to find exactly what to remove
+- Shows what will be deleted and asks for confirmation
+- Removes the program folder, desktop shortcut, and registry key
+- Offers separately to remove RAPIDAPI_KEY (in case it is used by other apps)
+- Handles the edge case of being run from inside the install folder
+
+
+--------------------------------------------------------------------------------
+To test locally
+--------------------------------------------------------------------------------
+1. Run Install-FlightDashboard.ps1 from C:\FlightDataCollector
+2. When prompted for install folder, enter a test path such as C:\Temp\FlightDashboard
+3. Verify the desktop shortcut was created and the dashboard launches
+4. Run the uninstaller from the new location to verify cleanup:
+
+   powershell -ExecutionPolicy Bypass -File "C:\Temp\FlightDashboard\Uninstall-FlightDashboard.ps1"
